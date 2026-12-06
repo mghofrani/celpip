@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CELPIP-Style Speaking Practice</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #f6f6f6; font-family: "Segoe UI", "Open Sans", Arial, sans-serif; color: #222; }
+  #app { max-width: 1600px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: #fff; border-left: 1px solid #ccc; border-right: 1px solid #ccc; }
+  .bar { background: linear-gradient(#eeeeee, #d9d9d9); border-bottom: 1px solid #bbb; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bar.bottom { border-top: 1px solid #bbb; border-bottom: none; }
+  .bar .title { font-size: 19px; color: #333; }
+  .bar .right { display: flex; align-items: center; gap: 22px; font-size: 16px; }
+  .btn { font: inherit; font-size: 17px; padding: 5px 16px; border: 1px solid #aaa; background: linear-gradient(#fff, #e8e8e8); border-radius: 2px; cursor: pointer; color: #222; }
+  .btn:hover { background: #f3f3f3; }
+  .btn.blue { background: linear-gradient(#1a7be0, #0a5fc0); color: #fff; border-color: #0a4f9f; font-size: 19px; }
+  .btn.blue:hover { background: #0b62c6; }
+  .btn.red { background: #c62828; color: #fff; border-color: #8e1c1c; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  main { flex: 1; padding: 26px 50px 30px; }
+  h1 { color: #6e1f55; font-weight: 400; font-size: 34px; margin: 10px 0 22px; }
+  h2 { color: #6e1f55; font-weight: 600; font-size: 21px; margin: 26px 0 10px; }
+  .info { display: flex; gap: 8px; color: #6e1f55; font-weight: 600; font-size: 20px; line-height: 1.4; margin: 0 0 14px 14px; }
+  .info .i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #6e1f55; color: #fff; font: bold 16px Georgia, serif; display: flex; align-items: center; justify-content: center; margin-top: 3px; }
+  .choices { margin: 4px 0 18px 46px; font-size: 18px; line-height: 1.6; }
+  .choices b { color: #222; }
+  .layout { display: flex; gap: 40px; align-items: flex-start; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+  .timer { width: 520px; max-width: 100%; background: #dcdde0; border-radius: 14px; padding: 26px 30px; display: flex; align-items: center; gap: 24px; }
+  .timer .icon { width: 96px; height: 96px; background: #ededee; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .timer .txt { flex: 1; text-align: center; font-size: 20px; }
+  .timer .num { font-size: 26px; font-weight: 600; margin-top: 6px; }
+  .progress { height: 14px; background: #f4f4f4; border: 1px solid #bbb; margin-top: 10px; }
+  .progress div { height: 100%; width: 0; background: #19b5e8; transition: width .2s linear; }
+  .btn.skip { font-size: 13px; padding: 3px 10px; margin-top: 10px; }
+  .timer.rec .icon svg { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .note { text-align: center; font-size: 17px; margin-top: 16px; color: #333; }
+  .review { margin: 22px auto 0; max-width: 620px; text-align: center; background: #f7f3f6; border: 1px solid #e0cdda; border-radius: 10px; padding: 16px; }
+  .review audio { width: 100%; margin: 8px 0 12px; }
+  .review .btn { margin: 4px; }
+  .scene { position: relative; width: 620px; max-width: 100%; height: 420px; border: 2px solid #555; border-radius: 4px; overflow: hidden; flex: none; }
+  .scene span { position: absolute; line-height: 1; transform: translate(-50%, -50%); }
+  .scene .lbl { font: 600 13px Arial; background: #fff; border: 1px solid #333; padding: 2px 5px; white-space: nowrap; }
+  .opts { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .opt { width: 360px; border: 1px solid #333; border-radius: 4px; padding: 14px; cursor: pointer; background: #fff; }
+  .opt.sel { background: #cfe8f5; }
+  .opt.mine { background: #e6f7e0; cursor: default; }
+  .opt.fam { cursor: default; }
+  .opt .cap { text-align: center; font-weight: 600; margin-bottom: 8px; }
+  .opt .pic { font-size: 74px; text-align: center; background: #eef4f8; border-radius: 4px; padding: 14px 0; }
+  .opt h3 { font-size: 17px; margin: 12px 0 6px; }
+  .opt ul { margin: 0; padding-left: 20px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 14px 16px; background: #fafafa; cursor: pointer; text-align: left; font: inherit; }
+  .card:hover { border-color: #6e1f55; background: #fbf5f9; }
+  .card b { color: #6e1f55; font-size: 17px; }
+  .card small { display: block; color: #555; margin-top: 4px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .meter { width: 220px; height: 12px; background: #eee; border: 1px solid #bbb; display: inline-block; vertical-align: middle; }
+  .meter div { height: 100%; width: 0; background: #3cb043; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .modal .box { background: #fff; width: 720px; max-width: 94vw; max-height: 86vh; overflow: auto; border-radius: 8px; padding: 22px 28px; }
+  .modal h3 { color: #6e1f55; margin-top: 0; }
+  .modal li { margin-bottom: 5px; line-height: 1.45; }
+  .hidden { display: none !important; }
+  .muted { color: #666; font-size: 15px; }
+  .done-list audio { height: 34px; vertical-align: middle; }
+  .done-list td { padding: 6px 10px; border-bottom: 1px solid #eee; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <div class="title" id="barTitle">CELPIP-Style Speaking Practice</div>
+    <div class="right"><span id="barTiming"></span><button class="btn blue hidden" id="btnNext">Next</button></div>
+  </div>
+  <main id="main"></main>
+  <div class="bar bottom">
+    <button class="btn" id="btnKey">Answer Key</button>
+    <span class="muted" id="micState"></span>
+    <button class="btn" id="btnExit">Exit</button>
+  </div>
+</div>
+<div class="modal hidden" id="modal"><div class="box"><div id="modalBody"></div><p style="text-align:right;margin-bottom:0"><button class="btn" onclick="closeModal()">Close</button></p></div></div>
+
+<script>
+/* ===================== TASKS & QUESTIONS ===================== */
+const TASKS = {
+  1: { name: "Giving Advice", prep: 30, rec: 90 },
+  2: { name: "Talking about a Personal Experience", prep: 30, rec: 60 },
+  3: { name: "Describing a Scene", prep: 30, rec: 60 },
+  4: { name: "Making Predictions", prep: 30, rec: 60 },
+  5: { name: "Comparing and Persuading", select: 60, prep: 60, rec: 60 },
+  6: { name: "Dealing with a Difficult Situation", prep: 60, rec: 60 },
+  7: { name: "Expressing Opinions", prep: 30, rec: 90 },
+  8: { name: "Describing an Unusual Situation", prep: 30, rec: 60 },
+};
+
+const TIPS = {
+  1: ["Greet the person and show you understand the problem.", "Give 2–3 clear pieces of advice, each with a reason or example.", "Use: <i>If I were you, I'd…</i>, <i>Have you thought about…?</i>, <i>Another option is…</i>, <i>The most important thing is…</i>", "Finish with encouragement."],
+  2: ["Set the scene: when, where, who.", "Tell what happened in order (past tense): <i>At first… Then… Eventually…</i>", "Say how you felt and how it ended.", "Finish with what you learned."],
+  3: ["Start with a one-sentence overview of the place.", "Describe area by area: <i>In the foreground… On the left… In the background…</i>", "Use present continuous: <i>A man is carrying…</i>", "Mention colours, positions, and the mood of the scene."],
+  4: ["Briefly recall the scene.", "Make 3–4 predictions: <i>is probably going to…</i>, <i>will likely…</i>, <i>might…</i>", "Give a reason for each prediction from the picture.", "Finish with what will happen overall."],
+  5: ["Speak directly to your family member.", "Acknowledge their option: <i>I see why you like…, but…</i>", "Compare 2–3 points (price, size, location, features).", "Close persuasively: <i>In the long run, mine is the better choice.</i>"],
+  6: ["Greet the person and say why you're talking to them.", "Explain the situation and your reasons politely.", "Show you understand their feelings.", "Offer a solution or compromise and end politely."],
+  7: ["State your opinion clearly in the first sentence.", "Give 2–3 reasons, each with an example.", "Optionally mention the other side, then reject it.", "Restate your opinion at the end."],
+  8: ["Say why you're calling.", "Give the overall picture: what it is, its size and shape.", "Describe details: colours, materials, parts, what's unusual.", "Finish with your question or request."],
+};
+
+const Q = {
+  1: [
+    "A friend is moving to a new city for work and feels nervous. Advise her about ways to settle in quickly.",
+    "Your neighbour wants to improve his English. Advise him about different ways he can practise.",
+    "Your cousin has just started university and is having trouble managing his time. Give him some advice.",
+    "A colleague has an important presentation next week and feels anxious. Advise her on how to prepare.",
+    "A family member is looking for an apartment to rent in your city. Advise him about how to find a good one.",
+    "Your sister wants to save money but always overspends. Give her advice about saving money.",
+    "A neighbour is worried about rising grocery prices. Advise her about ways to reduce food costs.",
+    "A friend has failed an important exam and feels discouraged. Advise him about what to do next.",
+    "A coworker wants to exercise more but says he is too busy. Give him some advice.",
+    "A friend had an argument with a close friend and is upset. Advise her about how to fix the friendship.",
+    "A family member is organizing a backyard barbecue for 30 people. Advise him about how to plan it.",
+    "A friend's teenage son is looking for his first part-time job. Advise him about ways to find one.",
+    "Your friend wants to adopt a pet but has never had one before. Give her some advice.",
+    "A newcomer to Canada is worried about the cold winter. Advise him about how to prepare.",
+  ],
+  2: [
+    "Talk about a time when you had to solve a problem quickly. What happened, and how did you solve it?",
+    "Describe a memorable trip you took. Where did you go, who were you with, and what made it special?",
+    "Talk about a time when someone helped you when you really needed it. What happened and how did you feel?",
+    "Describe a time when you learned a new skill. What was it and how did you learn it?",
+    "Talk about a celebration or special event you attended. What happened?",
+    "Describe a time when you made a mistake at work or school. What happened and what did you learn?",
+    "Talk about a time when your plans were ruined by bad weather. What did you do?",
+    "Describe a time when you had a disagreement with someone. How did you resolve it?",
+    "Talk about the day you moved to a new home or city. What was it like?",
+    "Describe a time when you felt very proud of something you achieved.",
+    "Talk about a time when you lost something important. What happened?",
+    "Describe a teacher, coach or boss who influenced you. What did they do?",
+  ],
+  6: [
+    ["Your best friend has received a job offer in another city. It is a great opportunity, but his parents want him to stay close to home.", "Talk to your friend. Explain why he should stay near his family.", "Talk to his parents. Explain why they should support his move."],
+    ["Your manager has asked you to work this Saturday to finish an urgent project. However, you promised your sister you would help at her son's birthday party that day.", "Talk to your manager. Explain why you cannot work on Saturday.", "Talk to your sister. Explain why you cannot come to the party."],
+    ["Your younger sister wants to study art at college, but your parents insist that she study business.", "Talk to your sister. Explain why she should consider studying business.", "Talk to your parents. Explain why they should let her study art."],
+    ["Your roommate wants to adopt a large dog. Your building allows pets, but you work from home and worry about the noise.", "Talk to your roommate. Explain why you don't want a dog in the apartment.", "Talk to your landlord. Explain why your roommate should be allowed to have the dog with some rules."],
+    ["Your friend wants to buy a motorcycle to save money on his commute. His wife thinks it is too dangerous.", "Talk to your friend. Explain why he should not buy the motorcycle.", "Talk to his wife. Explain why the motorcycle could be a good idea."],
+    ["A colleague on your team wants to work from home full-time. Your manager wants everyone in the office at least three days a week.", "Talk to your colleague. Explain why she should come to the office.", "Talk to your manager. Explain why your colleague should be allowed to work from home."],
+    ["Your neighbour has loud parties every weekend. The other neighbours want to make a formal complaint to the city.", "Talk to your neighbour. Explain why he needs to reduce the noise.", "Talk to the other neighbours. Explain why they should not complain to the city yet."],
+    ["Your brother wants to quit his stable job and go back to university. Your parents are worried about money.", "Talk to your brother. Explain why he should keep his job for now.", "Talk to your parents. Explain why they should support his decision."],
+    ["Your elderly neighbour asked you to look after her cat for two weeks while she visits family. Your roommate is allergic to cats.", "Talk to your neighbour. Explain why you cannot look after her cat.", "Talk to your roommate. Explain why the cat should stay with you for two weeks."],
+    ["A friend wants you to become his business partner and open a café together. Your spouse thinks it is too risky.", "Talk to your friend. Explain why you cannot become his partner.", "Talk to your spouse. Explain why the café is a good opportunity."],
+  ],
+  7: [
+    "Do you think companies should switch to a four-day work week? Explain your reasons.",
+    "Do you think it is better to live in a big city or a small town? Explain your reasons.",
+    "Do you think university education should be free for everyone? Explain your reasons.",
+    "Do you think online shopping is better than shopping in stores? Explain your reasons.",
+    "Do you think employees should be allowed to work from home permanently? Explain your reasons.",
+    "Do you think governments should spend more on public transit than on roads? Explain your reasons.",
+    "Do you think high school students should have part-time jobs? Explain your reasons.",
+    "Do you think it is better to spend money on experiences rather than on things? Explain your reasons.",
+    "Do you think children under 13 should be allowed to have smartphones? Explain your reasons.",
+    "Do you think parents should pay children for doing household chores? Explain your reasons.",
+    "Do you think tipping in restaurants should be replaced by higher wages? Explain your reasons.",
+    "Do you think it is better to travel alone or with friends? Explain your reasons.",
+  ],
+};
+
+/* Pictures for Tasks 3 & 4 (same picture used for both), built from emoji: [emoji, x%, y%, size px] */
+const SCENES = [
+  { name: "Picnic in the park", bg: "linear-gradient(#9fd8ff 0 45%, #7cc95b 45%)", items: [
+    ["☀️",88,12,50],["⛈️",14,13,62],["☁️",48,10,44],["🌳",8,48,110],["🌳",62,36,90],["🌲",78,36,60],["🪁",57,16,40],
+    ["👦",70,63,52],["👧",78,64,52],["🧺",40,76,44],["🥪",50,82,32],["🍉",33,84,32],["👨",30,70,58],["👩",42,66,58],["👶",23,80,40],
+    ["🐕",64,84,48],["🚴",50,47,40],["🦆",90,52,26],["🦆",95,55,22],["🍦",15,62,34],["🧓",13,72,48]]},
+  { name: "Moving day", bg: "linear-gradient(#a8dcff 0 55%, #8fcf6a 55% 75%, #b8b8b8 75%)", items: [
+    ["🏠",28,40,190],["🚚",78,62,140],["🛋️",56,64,64],["👷",48,66,56],["👷",65,67,56],["📦",80,78,34],["📦",17,68,30],["📦",17,62,30],["📦",17,56,30],
+    ["🙋‍♀️",17,79,54],["🛹",25,88,32],["👧",40,82,44],["🐈",46,88,30],["👵",6,74,52],["🍪",10,70,26],["☀️",92,10,46],["🌳",95,48,90],["🔖",88,72,1]]},
+  { name: "Busy supermarket", bg: "linear-gradient(#f5efe3 0 62%, #d9d9d9 62%)", items: [
+    ["🥫",14,52,30],["🥫",20,52,30],["🥫",26,52,30],["🥫",17,45,30],["🥫",23,45,30],["🥫",20,38,30],["🛒",16,72,70],["👶",18,64,34],["👩",6,66,64],
+    ["🍎",44,30,34],["🍌",52,30,34],["🍊",60,30,34],["🍞",44,18,32],["🧀",52,18,32],["🥛",60,18,32],
+    ["🧹",40,72,40],["⚠️",47,82,34],["🚶",56,74,58],["📱",59,68,18],
+    ["👩‍💼",86,52,56],["🛒",77,74,56],["👨",72,66,58],["👵",92,72,52],["⌚",96,66,20]]},
+  { name: "A day at the beach", bg: "linear-gradient(#8fd3ff 0 32%, #2e8bc0 32% 52%, #f3dc9b 52%)", items: [
+    ["☀️",10,10,52],["⛵",30,34,40],["🌊",76,50,70],["🏊",60,40,34],["🛟",86,44,30],["🧍",88,34,40],["🏖️",22,60,70],
+    ["😴",30,74,42],["🍟",40,78,30],["🐦",45,72,30],["🏰",68,62,50],["👧",60,66,44],["👦",76,68,44],["🪣",72,72,26],
+    ["🏐",50,58,30],["🧴",12,84,28],["👩",8,74,52],["🕊️",55,12,30],["🍦",92,82,36]]},
+  { name: "A birthday party at home", bg: "linear-gradient(#fde9d9 0 70%, #c89f6e 70%)", items: [
+    ["🎉",30,10,34],["🪑",14,72,62],["👨",14,46,64],["🎈",26,40,46],["🎈",30,34,46],["🎈",34,42,46],["🎂",52,52,48],["👩",52,64,64],
+    ["🎁",70,72,40],["🎁",75,76,34],["🐕",62,86,44],["👧",80,62,52],["👦",40,78,48],["⚽",33,88,26],["🚪",92,52,110],["👴",92,58,44],["👵",88,60,44],["🍹",68,64,30],["🐈",72,58,30]]},
+  { name: "A rainy street", bg: "linear-gradient(#9aa5b1 0 50%, #555 50% 75%, #bdbdbd 75%)", items: [
+    ["🌧️",20,10,52],["🌧️",60,8,52],["🌧️",88,14,46],["🏢",10,30,100],["☕",40,34,50],["🏬",72,30,100],
+    ["🚌",86,62,110],["🚗",14,62,70],["💧",42,78,40],["💧",48,79,40],["☂️",40,86,48],["🧍",52,86,52],["🧓",60,86,48],["🏃",22,86,58],["📰",22,76,24],
+    ["🐕",78,88,34],["🐩",84,90,30],["🧑",90,86,50],["🚏",32,80,60]]},
+];
+/* fix a placeholder item in "Moving day" */
+SCENES[1].items = SCENES[1].items.filter(i => i[3] > 1);
+
+const T5 = [
+  { intro: "Your family is planning a one-week summer vacation, and you have found two options.",
+    a: { t: "Beach Resort", e: "🏖️🌴", d: ["$3,200 for the family, all meals included", "5-hour flight", "pool, kids' club and water sports", "hot weather (32°C)"] },
+    b: { t: "Mountain Cabin", e: "🏔️🛖", d: ["$1,400 for the week", "3-hour drive", "hiking, canoeing and a lake", "no Wi-Fi; you cook your own meals"] },
+    f: { t: "City Trip", e: "🏙️🎡", d: ["$2,500 including hotel", "5-hour train ride", "museums, shopping and restaurants", "busy and crowded in summer"] }, what: "vacation" },
+  { intro: "Your family needs to buy a car, and you have found two options.",
+    a: { t: "Compact Hybrid Car", e: "🚗🔋", d: ["$28,000 (new)", "very low fuel costs", "5 seats, small trunk", "easy to park in the city"] },
+    b: { t: "Used Minivan", e: "🚐", d: ["$19,000 (90,000 km)", "8 seats and sliding doors", "lots of space for luggage", "higher fuel and repair costs"] },
+    f: { t: "Pickup Truck", e: "🛻", d: ["$35,000 (new)", "4-wheel drive, good in snow", "can tow a trailer or boat", "uses a lot of fuel"] }, what: "car" },
+  { intro: "You are choosing a summer camp for your 10-year-old child, and you have found two options.",
+    a: { t: "Robotics & Coding Camp", e: "🤖💻", d: ["$350 per week", "9 a.m. – 3 p.m., indoors", "downtown, near your office", "builds future job skills"] },
+    b: { t: "Outdoor Adventure Camp", e: "⛺🛶", d: ["$450 per week, overnight", "canoeing, hiking and campfires", "2 hours away by car", "no phones allowed"] },
+    f: { t: "Soccer Day Camp", e: "⚽🥅", d: ["$200 per week", "mornings only", "at the local park", "professional coaches"] }, what: "camp" },
+  { intro: "Your family wants to get a pet, and you have found two options.",
+    a: { t: "Puppy", e: "🐶", d: ["$1,200 plus training classes", "needs walks twice a day", "great with children", "lives 12–14 years"] },
+    b: { t: "Adult Rescue Cat", e: "🐱", d: ["$150 adoption fee", "independent and calm", "uses a litter box", "already vaccinated"] },
+    f: { t: "Aquarium with Fish", e: "🐠🐟", d: ["$300 for tank and equipment", "quiet and relaxing", "clean the tank every week", "no walks, no allergies"] }, what: "pet" },
+  { intro: "Your family is planning a 50th anniversary party for your grandparents, and you have found two venues.",
+    a: { t: "Italian Restaurant (private room)", e: "🍝🍷", d: ["$45 per person, 40 guests", "food and service included", "downtown; limited parking", "must finish by 10 p.m."] },
+    b: { t: "Backyard Barbecue at Home", e: "🍖🏡", d: ["about $15 per person", "family members cook", "relaxed, no time limit", "risk of bad weather"] },
+    f: { t: "Banquet Hall", e: "🏛️💃", d: ["$60 per person, up to 100 guests", "DJ and dance floor", "30 minutes outside the city", "free parking"] }, what: "venue" },
+  { intro: "Your family must travel to a wedding in a city 600 km away, and you have found two ways to get there.",
+    a: { t: "Drive Your Own Car", e: "🚙🛣️", d: ["about $180 for gas", "7 hours each way", "leave whenever you want", "car available at the wedding"] },
+    b: { t: "Fly", e: "✈️", d: ["$1,200 for four people", "1.5-hour flight", "plus 2 hours at the airport", "need a taxi or rental car there"] },
+    f: { t: "Train", e: "🚆", d: ["$650 for four people", "9 hours each way", "Wi-Fi and dining car", "beautiful scenery"] }, what: "option" },
+];
+
+/* Task 8: unusual objects / situations (emoji composition) */
+const T8 = [
+  { text: "You are in a furniture store and see a bookshelf you would like to buy, but the clerk won't let you take a photo. Phone a member of your family. Describe the bookshelf fully and clearly, and ask if you can buy it.",
+    items: [["🌳",50,45,300],["📕",40,40,40],["📗",58,30,40],["📘",46,58,40],["📙",62,52,40],["🐦",72,22,34]] },
+  { text: "You are in a kitchen store and see a teapot that you think would be a great gift for your mother. You can't take a photo. Phone your sister. Describe the teapot in detail and ask if she wants to share the cost.",
+    items: [["🐘",50,52,260],["🫖",72,26,60],["🌸",30,30,40],["☕",82,80,50]] },
+  { text: "You are at a car show and see a car you've never seen before. Phone your friend who loves cars. Describe the car fully and clearly, and ask if he wants to come and see it.",
+    items: [["🚗",50,58,280],["🌱",30,34,46],["🌼",42,30,40],["🌱",54,33,46],["🌷",64,32,40],["🌻",74,40,40],["🐞",48,42,26]] },
+  { text: "You are in a home-decor store and see a lamp you would like to buy for your living room. You are not allowed to take a photo. Phone your roommate. Describe the lamp in detail and ask if you can buy it.",
+    items: [["🦒",50,58,280],["💡",56,14,70],["🔌",80,88,40]] },
+  { text: "You walk past a restaurant and see this unusual situation through the window. Phone your friend. Describe what you see in as much detail as possible.",
+    items: [["🐈",46,48,230],["🍽️",46,82,60],["🐟",58,78,44],["🤵",82,50,130],["🍷",30,80,40],["🕯️",64,72,40],["👩",12,62,90]] },
+  { text: "You are visiting a new office building and see this unusual room. Phone a coworker. Describe the room in detail and ask what they think it is for.",
+    items: [["🌊",50,50,10],["🐠",20,20,50],["🐡",80,26,50],["🦈",70,14,70],["🪸",12,84,60],["🧑‍💼",48,52,120],["🤿",48,34,40],["💻",48,78,60],["🫧",34,40,30],["🫧",60,30,30]], bg: "linear-gradient(#5ec4e8, #1d6fa3)" },
+];
+T8[5].items = T8[5].items.filter(i => i[0] !== "🌊");
+
+/* ---- Extra questions (topics from celpipstore.com free samples, reworded) ---- */
+Q[1].push(
+  "Your friend wants to buy a new laptop but doesn't know which one to choose. Give him some advice.",
+  "Your brother is planning to buy a car. Advise him about how to choose the right one.",
+  "A friend wants to change jobs. Advise him about different ways he can find a new job.",
+  "A friend wants to find work for the summer. Advise him about different ways to find a summer job.",
+  "Your younger sister can't decide whether to study medicine or engineering. Give her some advice.",
+  "Your brother is planning to move to Canada. Advise him about how to find a reliable immigration consultant.",
+  "A friend is visiting your city and wants to find good places to eat. Give her some advice.",
+  "Your sister wants to study abroad. Advise her about how to choose the best country.",
+  "A friend wants to put all his savings into cryptocurrency. Give him some advice.",
+  "Your friend is travelling to the United States. Advise him about buying travel insurance.",
+  "Your younger brother has recently started smoking. Advise him about how to quit.",
+  "A friend studies so much that he is neglecting his health. Advise him about staying active.",
+  "Your sister spends too much time on social media. Give her some advice.",
+  "A friend is looking for a place to celebrate his birthday. Advise him about choosing a venue.",
+  "Your sister has an important job interview next week. Give her some advice.",
+  "A friend was cheated by online scammers. Advise him about what to do now.",
+  "A friend's child is being bullied at school. Give her some advice.",
+  "A friend is planning a trip to Europe. Advise him about how to choose which countries to visit.",
+  "A friend needs a new mobile phone. Advise him about how to choose a good one.",
+  "A friend wants to join dance classes. Advise her about how to find the right one.",
+);
+Q[2].push(
+  "Talk about a great time you had at school. What happened and why was it memorable?",
+  "Talk about your first job. How did you get it, and what was it like?",
+  "Talk about the bravest thing you have ever done. What happened?",
+  "Describe your experience of learning a new language. Was it a good or bad experience? Why?",
+  "Talk about a concert or show you went to. What happened and why was it memorable?",
+  "Talk about a time you waited a long time for someone who didn't come. What happened?",
+  "Talk about a time you had to look after a younger child or sibling. How did it go?",
+  "Talk about your first day at a gym or sports club. What happened?",
+  "Talk about a book that made a big impression on you. Why was it memorable?",
+  "Talk about a time a child taught you a lesson. What happened?",
+  "Talk about a time a friend let you down. What happened and how did you feel?",
+  "Talk about your first day at college or at a new school. What happened?",
+  "Talk about your first job interview. What happened and how did it go?",
+  "Talk about an awkward moment at a party or family event. What happened?",
+  "Talk about something strange or surprising you saw on the street. What happened?",
+  "Talk about the first time you were home alone. What happened?",
+  "Talk about a time you worked in a team as a volunteer. What did you do and how did it feel?",
+);
+Q[6].push(
+  ["A friend from another country is coming to study here and wants to stay with your family for six months. Your family thinks it would be very difficult to host him that long.", "Talk to your friend. Explain why he cannot stay with your family for six months.", "Talk to your family. Explain why your friend should be allowed to stay."],
+  ["Your younger brother wants to take guitar lessons, but your mother wants him to take language classes instead. She thinks guitar is a waste of time.", "Talk to your brother. Explain why he should take language classes.", "Talk to your mother. Explain why your brother should take guitar lessons."],
+  ["Your childhood friend is visiting your city tomorrow, but you are leaving today for a five-day family vacation.", "Talk to your friend. Explain why you cannot see him this time.", "Talk to your family. Explain why the vacation should start a day later."],
+  ["Your friend wants to quit his job and work as a ride-share driver because he thinks he will earn more. His wife wants him to keep his job.", "Talk to your friend. Explain why he should keep his job.", "Talk to his wife. Explain why he should try ride-share driving."],
+  ["A friend wants you to invest in a property with him as a 50% partner. Your father thinks it is a bad deal.", "Talk to your friend. Explain why you will not invest with him.", "Talk to your father. Explain why the investment is a good idea."],
+  ["Your boss has offered you a better position in another city, but your parents think moving away is not a good idea.", "Talk to your boss. Explain why you cannot accept the new position.", "Talk to your parents. Explain why you should accept the job."],
+  ["Your younger brother wants a video game console for his birthday, but your parents plan to give him a piano.", "Talk to your brother. Explain why the piano is a better gift.", "Talk to your parents. Explain why they should buy him the console."],
+  ["Your sister wants to celebrate her sixteenth birthday at an expensive hotel. Your father thinks it is a waste of money.", "Talk to your sister. Explain why she should have a simpler party.", "Talk to your father. Explain why the hotel party is worth it."],
+  ["Your brother wants a puppy for his birthday, but your landlord does not allow pets in the apartment.", "Talk to your brother. Explain why he cannot have a puppy.", "Talk to your landlord. Explain why a small pet should be allowed."],
+);
+Q[7].push(
+  "Do you think handwriting is still important in the age of laptops and tablets? Explain your reasons.",
+  "Do you think dictionaries are still useful for learning a language? Explain your reasons.",
+  "Do you think celebrities are good role models for young people? Explain your reasons.",
+  "Do you think cities are suitable places to keep pets? Explain your reasons.",
+  "Do you think cars should be banned from city centres? Explain your reasons.",
+  "Do you think movie theatres will close in the future? Explain your reasons.",
+  "Do you think breakfast is the most important meal of the day? Explain your reasons.",
+  "Do you think computers will replace teachers in the future? Explain your reasons.",
+  "Do you think passengers should be allowed to make phone calls on airplanes? Explain your reasons.",
+  "Do you think colours affect our moods? Explain your reasons.",
+  "Do you think animals should be kept in zoos? Explain your reasons.",
+  "Do you think a cashless society is realistic? Explain your reasons.",
+  "Do you think students should be allowed to use phones at school? Explain your reasons.",
+  "Do you think fashion is important? Explain your reasons.",
+  "Do you think events like Earth Day make a real difference? Explain your reasons.",
+);
+T5.push(
+  { intro: "You are planning a birthday party for your brother, and you have found two options.",
+    a: { t: "Hotel Party Room", e: "🏨🎉", d: ["$1,200 for 40 guests", "catering and cake included", "downtown, valet parking", "must end by 11 p.m."] },
+    b: { t: "Community Hall", e: "🏢🎈", d: ["$400 rental for the evening", "bring your own food", "space for 80 guests", "you decorate and clean up"] },
+    f: { t: "Small Party at Home", e: "🏠🍕", d: ["about $250 in total", "family and close friends only", "no travel needed", "neighbours may complain about noise"] }, what: "party option" },
+  { intro: "Your family wants to start exercising together, and you have found two options.",
+    a: { t: "Swimming Lessons", e: "🏊‍♀️", d: ["$90 per month for the family", "indoor pool, open all year", "easy on the joints", "15-minute drive"] },
+    b: { t: "Running Club", e: "🏃‍♂️🏃‍♀️", d: ["free to join", "meets Saturday mornings", "runs outdoors in all weather", "coach and training plan included"] },
+    f: { t: "Gym Membership", e: "🏋️", d: ["$150 per month for the family", "open 24 hours", "classes and personal trainers", "can be crowded in the evening"] }, what: "activity" },
+  { intro: "Your family wants to subscribe to a TV service, and you have found two options.",
+    a: { t: "Movie Streaming Service", e: "🎬📺", d: ["$15 per month", "thousands of movies and series", "watch on any device", "no live sports"] },
+    b: { t: "Sports Streaming Package", e: "🏒⚽", d: ["$30 per month", "live hockey, soccer and basketball", "replays and highlights", "few movies"] },
+    f: { t: "Cable TV", e: "📡", d: ["$70 per month", "200 channels, live news", "needs a cable box", "2-year contract"] }, what: "service" },
+  { intro: "You need a new phone, and you have found two options.",
+    a: { t: "Latest Flagship Phone", e: "📱✨", d: ["$1,300", "best camera and speed", "5 years of updates", "expensive to repair"] },
+    b: { t: "Mid-Range Phone", e: "📱", d: ["$450", "good battery life", "decent camera", "3 years of updates"] },
+    f: { t: "Refurbished Phone", e: "♻️📱", d: ["$300", "last year's top model", "1-year warranty", "small scratches possible"] }, what: "phone" },
+  { intro: "You need a laptop for college, and you have found two options.",
+    a: { t: "Lightweight Laptop", e: "💻🪶", d: ["$1,100", "weighs only 1.1 kg", "14-hour battery", "small screen"] },
+    b: { t: "Gaming Laptop", e: "💻🎮", d: ["$1,600", "very powerful", "large 17-inch screen", "heavy, 4-hour battery"] },
+    f: { t: "Desktop Computer", e: "🖥️⌨️", d: ["$900", "big monitor included", "easy to upgrade", "cannot take it to class"] }, what: "computer" },
+);
+T8.push(
+  { text: "You are in an art gallery and see a beautiful but expensive painting. Phone a member of your family. Provide a full and clear description of the painting and ask if you can buy it.",
+    items: [["🏙️",50,82,150],["🐋",50,36,200],["🎈",18,30,50],["🎈",84,22,50],["🌙",88,10,40],["⭐",10,10,30],["⭐",30,8,24]], bg: "linear-gradient(#ffd6a5, #a0c4ff)" },
+  { text: "You saw a very strange animal at the city zoo. Phone your brother and describe the animal in as much detail as possible.",
+    items: [["🦋",36,34,180],["🐘",54,56,220],["🌿",12,84,60],["🌿",88,84,60]], bg: "linear-gradient(#cdeac0, #9bd18b)" },
+  { text: "You are in a gadget store and see a device you think is amazing. Phone your father. Describe the gadget fully and clearly, and ask if he would buy it for the house.",
+    items: [["🤖",38,52,200],["🐕",74,72,110],["〰️",58,64,60],["🔋",14,20,40],["📶",86,16,40]], bg: "#f3f6fa" },
+  { text: "You saw a very unusual fruit at the market. Phone your friend and describe the fruit fully and clearly so that she can picture it.",
+    items: [["🍉",50,60,230],["🍍",50,20,110],["🍓",36,64,34],["🍓",62,58,34],["🍓",50,74,34],["🏷️",84,84,50]], bg: "#fff6e5" },
+  { text: "You are at the annual fair in your city and see a performer with a very unusual skill. Phone your brother and describe what is happening as clearly as possible.",
+    items: [["🎪",50,30,180],["🤹",50,62,150],["🦒",80,66,150],["🔥",30,40,44],["🔥",66,36,44],["👏",12,84,50]], bg: "linear-gradient(#fff1c1, #ffd1dc)" },
+  { text: "Outside a lighting store, you see a man wearing a very unusual costume. Phone a member of your family. Provide a full and clear description of his costume.",
+    items: [["🧍‍♂️",50,58,240],["🎩",50,16,80],["💡",28,40,44],["💡",72,40,44],["💡",30,66,44],["💡",70,66,44],["💡",50,88,40],["🏬",88,30,90]], bg: "#2b2d42" },
+);
+
+const PRACTICE = [
+  "Practice Task: Describe some things you enjoy doing in your free time, and explain why you enjoy them.",
+  "Practice Task: Talk about your favourite movie. What is it about, and why do you like it?",
+  "Practice Task: Talk about one of your best friends. How did you meet, and why are you close?",
+  "Practice Task: Describe your ideal home. Where is it, and what is it like?",
+  "Practice Task: Talk about your favourite place to go shopping and explain why you like it.",
+  "Practice Task: Talk about a pet you have or would like to have.",
+  "Practice Task: Talk about your favourite TV show and why you enjoy it.",
+];
+
+/* ===================== COMPLETED QUESTIONS (saved in this browser) ===================== */
+const qText = (task, q) => task === 3 || task === 4 ? "Picture: " + q.name : task === 5 ? q.intro + ` (${q.a.t} / ${q.b.t} / ${q.f.t})` : task === 6 ? q[0] : task === 8 ? q.text : q;
+const qKey = (task, q) => task + "|" + qText(task, q);
+function loadDone() { try { return JSON.parse(localStorage.getItem("celpipDone") || "{}"); } catch (e) { return {}; } }
+function markDone(task, q) {
+  const d = loadDone(), k = qKey(task, q), prev = d[k] || { n: 0 };
+  d[k] = { n: prev.n + 1, date: new Date().toLocaleDateString() };
+  try { localStorage.setItem("celpipDone", JSON.stringify(d)); } catch (e) {}
+}
+/* random question, preferring ones not done yet */
+function pickNew(task, arr) {
+  const d = loadDone(), fresh = arr.filter(q => !d[qKey(task, q)]);
+  return pick(fresh.length ? fresh : arr);
+}
+function bank() {
+  const rows = [];
+  const add = (task, arr) => arr.forEach(q => rows.push({ task, q }));
+  add(0, PRACTICE); add(1, Q[1]); add(2, Q[2]); add(3, SCENES); add(4, SCENES);
+  add(5, T5); add(6, Q[6]); add(7, Q[7]); add(8, T8);
+  return rows;
+}
+
+/* ---- Excel (.xlsx) download: one row per question, completed rows highlighted green ---- */
+function downloadExcel() {
+  const done = loadDone(), x = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const cell = (ref, v, s) => typeof v === "number" ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  let rows = `<row r="1">${cell("A1", "Task", 1)}${cell("B1", "Question", 1)}${cell("C1", "Completed", 1)}${cell("D1", "Last practised", 1)}${cell("E1", "Times", 1)}</row>`;
+  bank().forEach(({ task, q }, i) => {
+    const r = i + 2, d = done[qKey(task, q)], s = d ? 2 : 3;
+    const name = task ? `Task ${task}: ${TASKS[task].name}` : "Practice Task";
+    rows += `<row r="${r}">${cell("A" + r, name, s)}${cell("B" + r, qText(task, q), s)}${cell("C" + r, d ? "Yes" : "", s)}${cell("D" + r, d ? d.date : "", s)}${cell("E" + r, d ? d.n : 0, s)}</row>`;
+  });
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const files = {
+    "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    "_rels/.rels": `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    "xl/workbook.xml": `<?xml version="1.0" encoding="UTF-8"?><workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Questions" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    "xl/styles.xml": `<?xml version="1.0" encoding="UTF-8"?><styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>`,
+    "xl/worksheets/sheet1.xml": `<?xml version="1.0" encoding="UTF-8"?><worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="40" customWidth="1"/><col min="2" max="2" width="100" customWidth="1"/><col min="3" max="3" width="11" customWidth="1"/><col min="4" max="4" width="15" customWidth="1"/><col min="5" max="5" width="8" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`,
+  };
+  const blob = new Blob([zip(files)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "CELPIP-Speaking-Questions.xlsx";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+/* minimal ZIP writer (no compression) used for the .xlsx file */
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = b => { let c = 0xFFFFFFFF; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const nm = enc.encode(name), data = enc.encode(text), c = crc(data);
+    const h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [8, 0, 2], [14, c, 4], [18, data.length, 4], [22, data.length, 4], [26, nm.length, 2]].forEach(([o, v, n]) => n === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    const cd = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [16, c, 4], [20, data.length, 4], [24, data.length, 4], [28, nm.length, 2], [42, offset, 4]].forEach(([o, v, n]) => n === 4 ? cd.setUint32(o, v, true) : cd.setUint16(o, v, true));
+    parts.push(h.buffer, nm, data); central.push(cd.buffer, nm);
+    offset += 30 + nm.length + data.length;
+  }
+  const cdSize = central.reduce((s, p) => s + (p.byteLength || p.length), 0), n = Object.keys(files).length;
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, n, true); end.setUint16(10, n, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer]);
+}
+
+/* ===================== STATE ===================== */
+const $ = s => document.querySelector(s);
+const main = $("#main");
+let stream = null, audioCtx = null, analyser = null, levelRAF = 0;
+let timerId = 0, recorder = null, chunks = [], phase = "", onNext = null, run = null;
+const recordings = [];   // {label, url, blob, ext}
+
+function pick(arr, n) { return arr[Math.floor(Math.random() * arr.length)]; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function closeModal() { $("#modal").classList.add("hidden"); }
+function showModal(html) { $("#modalBody").innerHTML = html; $("#modal").classList.remove("hidden"); }
+
+/* ===================== MICROPHONE ===================== */
+/* Ask for the microphone only ONCE per page visit: every caller shares the same request,
+   and if the user says no we don't ask again until the page is reopened. */
+let micRequest = null;
+function getMic() {
+  if (stream && stream.active) return Promise.resolve(stream);
+  if (!micRequest || (stream && !stream.active)) micRequest = askMic();
+  return micRequest;
+}
+async function askMic() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    $("#micState").textContent = "🎤 Microphone ready";
+    return stream;
+  } catch (e) {
+    $("#micState").textContent = "⚠️ No microphone access — timing only, nothing will be recorded";
+    return null;
+  }
+}
+function level() {
+  if (!analyser) return 0;
+  const d = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(d);
+  let s = 0; for (const v of d) s += ((v - 128) / 128) ** 2;
+  return Math.min(1, Math.sqrt(s / d.length) * 4);
+}
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.25);
+  } catch (e) {}
+}
+function mimeType() {
+  // small compressed formats: M4A/AAC first (plays almost everywhere), then WebM/OGG (Opus)
+  for (const t of ["audio/mp4;codecs=mp4a.40.2", "audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+  return "";
+}
+
+/* ===================== TIMER BOX ===================== */
+const CLOCK = '<svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+const MIC = '<svg width="54" height="54" viewBox="0 0 24 24" fill="#8a8a8a"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0" fill="none" stroke="#8a8a8a" stroke-width="2"/><path d="M12 18v4M8 22h8" stroke="#8a8a8a" stroke-width="2"/></svg>';
+
+function timerHTML() { return `<div><div class="timer" id="timer"><div class="icon">${CLOCK}</div><div class="txt"><div id="tLabel">Preparation Time</div><div class="num" id="tNum"></div><button class="btn skip" onclick="onNext && onNext()">Skip prep — start recording ▶</button></div></div>
+  <div class="note">*NOTE: Your response will be recorded and saved on this device.</div><div id="reviewBox"></div></div>`; }
+
+function countdown(seconds, label, done) {
+  clearInterval(timerId);
+  const end = Date.now() + seconds * 1000;
+  $("#tLabel").textContent = label;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    $("#tNum").textContent = left;
+    if (left <= 0) { clearInterval(timerId); done(); }
+  };
+  tick(); timerId = setInterval(tick, 200);
+}
+
+function startPrep(seconds, recSeconds, label) {
+  phase = "prep";
+  onNext = () => startRecording(recSeconds, label);
+  countdown(seconds, "Preparation Time", () => startRecording(recSeconds, label));
+}
+
+async function startRecording(seconds, label) {
+  if (phase === "rec") return;
+  clearInterval(timerId);
+  phase = "rec"; onNext = null;
+  const t = $("#timer"); t.classList.add("rec");
+  t.querySelector(".icon").innerHTML = MIC;
+  curRec = { seconds, label };
+  t.querySelector(".txt").innerHTML = `<div>Recording...</div><div class="progress"><div id="pbar"></div></div><div class="muted" id="tLeft" style="margin-top:6px"></div>
+    <button class="btn skip" onclick="restartRecording()">↻ Restart recording</button>`;
+  beep();
+  const s = await getMic();
+  if (phase !== "rec" || !document.body.contains(t)) return;   // user left this screen meanwhile
+  chunks = []; recorder = null;
+  if (s && window.MediaRecorder) {
+    const mt = mimeType();
+    recorder = new MediaRecorder(s, { ...(mt ? { mimeType: mt } : {}), audioBitsPerSecond: 64000 });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.start(1000);
+  }
+  const start = Date.now(), end = start + seconds * 1000;
+  onNext = () => finishRecording(label);
+  const tick = () => {
+    const now = Date.now();
+    if (!$("#pbar")) return clearInterval(timerId);
+    $("#pbar").style.width = Math.min(100, (now - start) / (seconds * 10)) + "%";
+    $("#tLeft").textContent = Math.max(0, Math.ceil((end - now) / 1000)) + " seconds left";
+    const lv = level(); t.querySelector(".icon svg").style.fill = lv > 0.08 ? "#c62828" : "#8a8a8a";
+    if (now >= end) finishRecording(label);
+  };
+  tick(); timerId = setInterval(tick, 200);
+}
+
+let curRec = null;
+/* Throw away the current attempt and start recording again with the full time */
+function restartRecording() {
+  if (phase !== "rec" || !curRec) return;
+  clearInterval(timerId);
+  if (recorder && recorder.state !== "inactive") { recorder.ondataavailable = null; recorder.onstop = null; recorder.stop(); }
+  recorder = null; chunks = []; phase = "";
+  startRecording(curRec.seconds, curRec.label);
+}
+
+function finishRecording(label) {
+  if (phase !== "rec") return;
+  clearInterval(timerId); phase = "review";
+  if (currentKey) markDone(currentKey.task, currentKey.src || currentKey.q);
+  const t = $("#timer"); t.classList.remove("rec");
+  t.querySelector(".icon").innerHTML = CLOCK;
+  const saved = recorder && recorder.state !== "inactive";
+  t.querySelector(".txt").innerHTML = `<div>Time is up</div><div class="num" style="font-size:18px">${saved ? "Response saved ✓" : "Not recorded"}</div>`;
+  const show = (rec) => {
+    onNext = () => run.next();
+    const box = $("#reviewBox");
+    if (!rec) { box.innerHTML = `<div class="review">No recording (microphone not available). <br><button class="btn" onclick="run.retry()">Try again</button> <button class="btn blue" onclick="run.next()">Next</button></div>`; return; }
+    box.innerHTML = `<div class="review"><b>Your response</b><audio controls src="${rec.url}"></audio>
+      <button class="btn" onclick="download(${recordings.indexOf(rec)})">⬇ Download</button>
+      <button class="btn" onclick="run.retry()">↻ Try again</button>
+      <button class="btn blue" onclick="run.next()">Next ›</button></div>`;
+    fixDuration(box.querySelector("audio"));
+  };
+  if (recorder && recorder.state !== "inactive") {
+    recorder.onstop = async () => {
+      const raw = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      $("#reviewBox").innerHTML = `<div class="review">Saving your recording…</div>`;
+      const blob = raw, ext = raw.type.includes("mp4") ? "m4a" : raw.type.includes("ogg") ? "ogg" : "webm";
+      const rec = { label, blob, ext, url: URL.createObjectURL(blob) };
+      recordings.push(rec); show(rec);
+    };
+    recorder.stop();
+  } else show(null);
+}
+
+/* Convert the browser's recording to a 16-bit mono WAV file (22.05 kHz — clear for speech, ~2.6 MB per minute) */
+async function toWav(blob) {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const decoded = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+  const rate = 22050;
+  const off = new OfflineAudioContext(1, Math.ceil(decoded.duration * rate), rate);
+  const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) { const s = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+/* Chrome reports Infinity duration for webm until played through — this fixes the seek bar */
+function fixDuration(a) {
+  a.addEventListener("loadedmetadata", () => {
+    if (a.duration === Infinity) { a.currentTime = 1e9; a.addEventListener("timeupdate", () => { a.currentTime = 0; }, { once: true }); }
+  }, { once: true });
+}
+
+function download(i) {
+  const r = recordings[i];
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const a = document.createElement("a");
+  a.href = r.url; a.download = `CELPIP_${r.label.replace(/[^A-Za-z0-9]+/g, "-")}_${stamp}.${r.ext}`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ===================== SCREENS ===================== */
+function setBar(title, timing, showNext) {
+  $("#barTitle").textContent = title;
+  $("#barTiming").innerHTML = timing || "";
+  $("#btnNext").classList.toggle("hidden", !showNext);
+}
+function stopAll() { clearInterval(timerId); if (recorder && recorder.state !== "inactive") { recorder.onstop = null; recorder.stop(); } phase = ""; onNext = null; }
+
+function sceneHTML(items, bg) {
+  return `<div class="scene" style="background:${bg || "#fff"}">` +
+    items.map(([e, x, y, s]) => `<span style="left:${x}%;top:${y}%;font-size:${s}px">${e}</span>`).join("") + `</div>`;
+}
+
+let currentKey = null;
+function taskScreen(step) {
+  stopAll();
+  const T = TASKS[step.task] || { name: "Practice Task", prep: 30, rec: 60 };
+  const head = step.task ? `Speaking Task ${step.task}: ${T.name}` : "Practice Task";
+  currentKey = step;
+  const timing = `Preparation: ${T.prep} seconds, Recording: ${T.rec} seconds`;
+  setBar(run.title, timing, true);
+  let body = "", pic = "";
+  if (step.task === 0) body = info(step.q);
+  if (step.task === 1 || step.task === 2) body = info(step.q);
+  if (step.task === 3) { body = info("Describe some things that are happening in the picture below as well as you can. The person you are speaking to cannot see the picture."); pic = sceneHTML(step.scene.items, step.scene.bg); }
+  if (step.task === 4) { body = info("In this picture, what do you think will most probably happen next?"); pic = sceneHTML(step.scene.items, step.scene.bg); }
+  if (step.task === 6) body = info(step.q[0]) + `<div class="choices">Choose ONE:<br>EITHER<br><b>${esc(step.q[1])}</b><br>OR<br><b>${esc(step.q[2])}</b></div>`;
+  if (step.task === 7) body = info("Answer the following question.") + `<div class="choices"><b>Question: ${esc(step.q)}</b></div>`;
+  if (step.task === 8) { body = info(step.q.text); pic = sceneHTML(step.q.items, step.q.bg || "#fffdf5"); }
+  if (step.task === 5) {
+    const s = step.q, mine = s[s.choice];
+    body = info(`Your family member is suggesting a different ${s.what}. Persuade your family member that what you chose is the better choice by comparing the two.`) +
+      `<div class="opts">${optHTML(s.f, "fam", "Your Family's Choice")}${optHTML(mine, "mine", "Your Choice")}</div>`;
+  }
+  main.innerHTML = `<h1>${head}</h1>${body}<div class="layout">${pic}${timerHTML()}</div>`;
+  startPrep(T.prep, T.rec, step.task ? `Task${step.task}` : "Practice");
+}
+function info(text) { return `<div class="info"><span class="i">i</span><span>${esc(text)}</span></div>`; }
+function optHTML(o, cls, cap) {
+  return `<div class="opt ${cls}" data-k="${cls}">${cap ? `<div class="cap">${cap}</div>` : ""}<div class="pic">${o.e}</div><h3>${esc(o.t)}</h3><ul>${o.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
+
+function t5Select(step) {
+  stopAll();
+  currentKey = step;
+  const s = step.q; s.choice = null;
+  setBar(run.title, "Selection: 60 seconds", true);
+  main.innerHTML = `<h1>Speaking Task 5: Comparing and Persuading</h1>
+    ${info(s.intro + " Using the pictures and information below, choose the option you prefer. In the next section, you will need to persuade a family member that your choice is the better choice.")}
+    ${info("If you do not choose an option, the computer will choose one for you. You do not need to speak for this part.")}
+    <div class="opts">${optHTML(s.a, "a")}${optHTML(s.b, "b")}</div>
+    <div class="layout"><div class="timer"><div class="icon">${CLOCK}</div><div class="txt"><div id="tLabel">Selection Time</div><div class="num" id="tNum"></div></div></div></div>`;
+  main.querySelectorAll(".opt").forEach(el => el.onclick = () => {
+    main.querySelectorAll(".opt").forEach(x => x.classList.remove("sel"));
+    el.classList.add("sel"); s.choice = el.dataset.k;
+  });
+  const go = () => { if (!s.choice) s.choice = Math.random() < .5 ? "a" : "b"; run.next(); };
+  phase = "select"; onNext = go;
+  countdown(60, "Selection Time", go);
+}
+
+/* ===================== RUNS (full test / single task) ===================== */
+function buildSteps(tasks) {
+  const scene = pickNew(tasks.includes(3) ? 3 : 4, SCENES), steps = [];
+  for (const t of tasks) {
+    if (t === 0) steps.push({ task: 0, q: pickNew(0, PRACTICE) });
+    if (t === 1 || t === 2 || t === 7) steps.push({ task: t, q: pickNew(t, Q[t]) });
+    if (t === 3 || t === 4) steps.push({ task: t, scene, q: scene });
+    if (t === 5) { const src = pickNew(5, T5), q = { ...src }; steps.push({ t5select: true, task: 5, q }, { task: 5, q, src }); }
+    if (t === 6) steps.push({ task: 6, q: pickNew(6, Q[6]) });
+    if (t === 8) steps.push({ task: 8, q: pickNew(8, T8) });
+  }
+  return steps;
+}
+function startRun(title, tasks) {
+  getMic();
+  run = { title, steps: buildSteps(tasks), i: -1,
+    next() { this.i++; if (this.i >= this.steps.length) return finished(); show(this.steps[this.i]); },
+    retry() { show(this.steps[this.i]); } };
+  run.next();
+}
+function show(step) { step.t5select ? t5Select(step) : taskScreen(step); }
+
+function finished() {
+  stopAll(); currentKey = null;
+  setBar(run.title, "", false);
+  const list = recordings.map((r, i) => `<tr><td>${esc(r.label)}</td><td><audio controls src="${r.url}"></audio></td><td><button class="btn" onclick="download(${i})">⬇ Download</button></td></tr>`).join("");
+  main.innerHTML = `<h1>You have finished!</h1>${info("Listen to your answers and download the ones you want to keep. Recordings are lost when you close this page unless you download them.")}
+    ${recordings.length ? `<table class="done-list">${list}</table><p><button class="btn" onclick="downloadAll()">⬇ Download all</button></p>` : "<p>No recordings were made.</p>"}
+    <p><button class="btn blue" onclick="home()">Back to start</button></p>`;
+  main.querySelectorAll("audio").forEach(fixDuration);
+}
+function downloadAll() { recordings.forEach((r, i) => setTimeout(() => download(i), i * 400)); }
+
+function home() {
+  stopAll(); currentKey = null; run = null;
+  setBar("CELPIP-Style Speaking Practice", "", false);
+  const tile = (n) => { const T = TASKS[n]; const pr = T.select ? `Selection ${T.select}s · Prep ${T.prep}s · Speak ${T.rec}s` : `Prep ${T.prep}s · Speak ${T.rec}s`;
+    return `<button class="card" onclick="startRun('Practice: Speaking Task ${n}', [${n}])"><b>Task ${n}: ${T.name}</b><small>${pr}</small></button>`; };
+  main.innerHTML = `<h1>Speaking Practice Test</h1>
+    ${info("Each question has a preparation timer and a recording timer, just like the real test. Your answer is recorded with your microphone and stays on this computer.")}
+    <div class="row" style="margin:6px 0 0 46px"><button class="btn blue" onclick="startRun('Practice Test: Speaking', [0,1,2,3,4,5,6,7,8])">▶ Start full test (Tasks 1–8)</button>
+      <button class="btn" onclick="micCheck()">🎤 Microphone check</button>
+      <button class="btn" onclick="downloadExcel()">⬇ Question list (Excel)</button></div>
+    <h2>Practise one task</h2><div class="grid">${[1,2,3,4,5,6,7,8].map(tile).join("")}</div>
+    <h2>Tips</h2><ul class="muted" style="line-height:1.7">
+      <li>Works offline: copy this one file to any computer and open it in <b>Chrome</b> or <b>Edge</b> (Firefox also works).</li>
+      <li>When the browser asks to use the microphone, click <b>Allow while visiting the site</b>. It asks once each time you open this file (browsers don't remember this for files on your computer).</li>
+      <li><b>Next</b> skips the rest of the preparation time, or ends your recording early.</li>
+      <li>Every time you start, you get a new random question. Click <b>Answer Key</b> for a structure and useful phrases.</li></ul>`;
+}
+
+async function micCheck() {
+  const s = await getMic();
+  if (!s) return showModal("<h3>Microphone not available</h3><p>Allow microphone access in the browser (click the camera/mic icon in the address bar) and try again.</p>");
+  showModal(`<h3>Microphone check</h3><p>Speak normally — the bar should move.</p><span class="meter"><div id="mlvl"></div></span>
+    <p><button class="btn" id="mtest">Record 5 seconds and play back</button></p><audio id="mplay" controls class="hidden" style="width:100%"></audio>`);
+  cancelAnimationFrame(levelRAF);
+  const loop = () => { const el = $("#mlvl"); if (!el || $("#modal").classList.contains("hidden")) return; el.style.width = level() * 100 + "%"; levelRAF = requestAnimationFrame(loop); };
+  loop();
+  $("#mtest").onclick = () => {
+    const mt = mimeType(), r = new MediaRecorder(s, mt ? { mimeType: mt } : undefined), c = [];
+    r.ondataavailable = e => c.push(e.data);
+    r.onstop = () => { const a = $("#mplay"); a.src = URL.createObjectURL(new Blob(c, { type: r.mimeType })); a.classList.remove("hidden"); a.play(); $("#mtest").disabled = false; $("#mtest").textContent = "Record 5 seconds and play back"; };
+    r.start(); $("#mtest").disabled = true; $("#mtest").textContent = "Recording… speak now";
+    setTimeout(() => r.stop(), 5000);
+  };
+}
+
+/* ===================== BUTTONS ===================== */
+$("#btnNext").onclick = () => onNext && onNext();
+$("#btnExit").onclick = () => { if (!run || confirm("Exit and go back to the start page?")) home(); };
+$("#btnKey").onclick = () => {
+  if (!currentKey) return showModal(`<h3>Answer Key</h3><p>Start a task first. The answer key shows a structure and useful phrases for the task on screen.</p>`);
+  const n = currentKey.task;
+  const tips = TIPS[n] || ["Talk about 2–3 activities.", "Say why you enjoy each one.", "Use linking words: first, also, another thing is…"];
+  showModal(`<h3>${n ? "Task " + n + ": " + TASKS[n].name : "Practice Task"} — how to answer</h3><ol>${tips.map(t => `<li>${t}</li>`).join("")}</ol>
+    <p class="muted">Scorers look at: <b>Content/Coherence</b> (ideas, organisation), <b>Vocabulary</b> (range, precision), <b>Listenability</b> (pronunciation, fluency, grammar) and <b>Task Fulfillment</b> (did you answer exactly what was asked, for the full time?).</p>`);
+};
+$("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+
+home();
+</script>
+</body>
+</html>
